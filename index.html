@@ -53,30 +53,47 @@
     .shake {
       animation: shake 0.2s ease-in-out 2;
     }
+    #app-content {
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    #app-content.locked {
+      filter: blur(6px);
+      opacity: 0.4;
+      pointer-events: none;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="bg-brand-zinc-50 text-brand-black min-h-screen flex flex-col font-sans select-none antialiased">
 
-  <header class="border-b border-brand-zinc-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-3 h-3 bg-brand-black rounded-full"></div>
-        <span class="text-sm font-bold tracking-wider uppercase">Dongwon</span>
+  <div id="app-content" class="locked flex flex-col min-h-screen">
+    <header class="border-b border-brand-zinc-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-40">
+      <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 bg-brand-black rounded-full"></div>
+          <span class="text-sm font-bold tracking-wider uppercase">Dongwon</span>
+        </div>
+        <span class="text-xs text-brand-zinc-500 font-medium" id="realtime-date">July 20, 2026</span>
       </div>
-      <span class="text-xs text-brand-zinc-500 font-medium" id="realtime-date">July 20, 2026</span>
-    </div>
-  </header>
+    </header>
 
-  <main class="flex-grow max-w-5xl w-full mx-auto px-6 py-12 flex flex-col gap-10">
-    <div class="border-b border-brand-zinc-200 pb-6">
-      <h1 class="text-2xl font-bold tracking-tight text-brand-zinc-900">업무지원시스템</h1>
-      <p class="text-sm text-brand-zinc-500 mt-1">교직원 전용 스마트 링크 포털</p>
-    </div>
+    <main class="flex-grow max-w-5xl w-full mx-auto px-6 py-12 flex flex-col gap-10">
+      <div class="border-b border-brand-zinc-200 pb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-brand-zinc-900">업무지원시스템</h1>
+        <p class="text-sm text-brand-zinc-500 mt-1">교직원 전용 스마트 링크 포털</p>
+      </div>
 
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="portal-grid">
-      <!-- Generated Dynamically -->
-    </section>
-  </main>
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="portal-grid">
+        <!-- Generated Dynamically -->
+      </section>
+    </main>
+
+    <footer class="border-t border-brand-zinc-200/80 bg-white mt-auto">
+      <div class="max-w-5xl mx-auto px-6 py-6 flex justify-between text-xs text-brand-zinc-500 font-medium">
+        <span>Dongwon Middle School</span>
+      </div>
+    </footer>
+  </div>
 
   <div id="secure-modal" class="fixed inset-0 bg-black/10 modal-backdrop z-50 flex items-center justify-center opacity-0 invisible">
     <div id="modal-card" class="bg-white border border-brand-zinc-200/80 rounded-2xl w-full max-w-[280px] p-6 flex flex-col items-center gap-5 shadow-lg modal-content scale-95">
@@ -102,7 +119,7 @@
         <button class="keypad-btn text-lg font-normal py-2 rounded-full hover:bg-brand-zinc-100 active:scale-95 transition-all" data-val="7">7</button>
         <button class="keypad-btn text-lg font-normal py-2 rounded-full hover:bg-brand-zinc-100 active:scale-95 transition-all" data-val="8">8</button>
         <button class="keypad-btn text-lg font-normal py-2 rounded-full hover:bg-brand-zinc-100 active:scale-95 transition-all" data-val="9">9</button>
-        <button id="modal-cancel-btn" class="text-xs font-medium text-brand-zinc-500 hover:text-brand-black transition-colors">취소</button>
+        <div></div>
         <button class="keypad-btn text-lg font-normal py-2 rounded-full hover:bg-brand-zinc-100 active:scale-95 transition-all" data-val="0">0</button>
         <button id="modal-backspace-btn" class="text-xs text-brand-zinc-500 hover:text-brand-black flex items-center justify-center transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414A2 2 0 0010.828 5H20a2 2 0 012 2v10a2 2 0 01-2 2h-9.172a2 2 0 01-1.414-.586L3 12z"/></svg>
@@ -110,12 +127,6 @@
       </div>
     </div>
   </div>
-
-  <footer class="border-t border-brand-zinc-200/80 bg-white mt-auto">
-    <div class="max-w-5xl mx-auto px-6 py-6 flex justify-between text-xs text-brand-zinc-500 font-medium">
-      <span>Dongwon Middle School</span>
-    </div>
-  </footer>
 
   <script>
     const SECURITY_CODE = "3328";
@@ -132,8 +143,8 @@
 
     const GRID_GROUPS = ["수업관리", "평가", "시설/행정", "연수"];
     const portalGrid = document.getElementById("portal-grid");
-    
-    let targetLinkUrl = null;
+    const appContent = document.getElementById("app-content");
+
     let userInputCode = "";
 
     function isAuthed() {
@@ -168,15 +179,11 @@
 
       groupItems.forEach(tool => {
         const itemAnchor = document.createElement("a");
-        itemAnchor.href = "#";
+        itemAnchor.href = tool.url;
+        itemAnchor.target = "_blank";
+        itemAnchor.rel = "noopener noreferrer";
         itemAnchor.className = "text-[13px] font-medium text-brand-zinc-900 hover:text-brand-blue transition-all py-1.5 flex items-center justify-between group";
         itemAnchor.innerHTML = `<span>${tool.name}</span> <span class="text-brand-zinc-300 group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all text-xs font-bold">›</span>`;
-        
-        itemAnchor.addEventListener("click", (e) => {
-          e.preventDefault();
-          requestLinkOpen(tool.url);
-        });
-        
         linksContainer.appendChild(itemAnchor);
       });
 
@@ -186,23 +193,12 @@
 
     const secureModal = document.getElementById("secure-modal");
     const modalCard = document.getElementById("modal-card");
-    const modalCancelBtn = document.getElementById("modal-cancel-btn");
     const modalBackspaceBtn = document.getElementById("modal-backspace-btn");
     const dots = document.getElementById("passcode-dots").children;
 
-    function requestLinkOpen(targetUrl) {
-      if (isAuthed()) {
-        window.open(targetUrl, "_blank", "noopener,noreferrer");
-        return;
-      }
-      openSecureModal(targetUrl);
-    }
-
-    function openSecureModal(targetUrl) {
-      targetLinkUrl = targetUrl;
+    function openSecureModal() {
       userInputCode = "";
       updatePasscodeDots();
-      
       secureModal.classList.remove("invisible", "opacity-0");
       modalCard.classList.remove("scale-95");
       modalCard.classList.add("scale-100");
@@ -212,10 +208,12 @@
       secureModal.classList.add("invisible", "opacity-0");
       modalCard.classList.remove("scale-100");
       modalCard.classList.add("scale-95");
-      userInputCode = "";
     }
 
-    modalCancelBtn.addEventListener("click", closeSecureModal);
+    function unlockContent() {
+      appContent.classList.remove("locked");
+      closeSecureModal();
+    }
 
     function updatePasscodeDots() {
       for (let i = 0; i < dots.length; i++) {
@@ -262,18 +260,13 @@
         handleInput(e.key);
       } else if (e.key === "Backspace") {
         handleBackspace();
-      } else if (e.key === "Escape") {
-        closeSecureModal();
       }
     });
 
     function validatePasscode() {
       if (userInputCode === SECURITY_CODE) {
         setAuthed();
-        if (targetLinkUrl) {
-          window.open(targetLinkUrl, "_blank", "noopener,noreferrer");
-        }
-        closeSecureModal();
+        unlockContent();
       } else {
         modalCard.classList.add("shake");
         userInputCode = "";
@@ -283,6 +276,13 @@
           modalCard.classList.remove("shake");
         }, 400);
       }
+    }
+
+    // 페이지 진입 시 인증 상태 확인
+    if (isAuthed()) {
+      unlockContent();
+    } else {
+      openSecureModal();
     }
   </script>
 </body>
