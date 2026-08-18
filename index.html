@@ -119,6 +119,7 @@
 
   <script>
     const SECURITY_CODE = "3328";
+    const AUTH_STORAGE_KEY = "dongwon_portal_authed";
 
     const PORTAL_DATA = [
       { name: "대체수업/보강 관리", url: "https://kynikoss-ship-it.github.io/changeclass/", group: "수업관리" },
@@ -134,6 +135,14 @@
     
     let targetLinkUrl = null;
     let userInputCode = "";
+
+    function isAuthed() {
+      return sessionStorage.getItem(AUTH_STORAGE_KEY) === "1";
+    }
+
+    function setAuthed() {
+      sessionStorage.setItem(AUTH_STORAGE_KEY, "1");
+    }
 
     function updateDate() {
       const today = new Date();
@@ -165,7 +174,7 @@
         
         itemAnchor.addEventListener("click", (e) => {
           e.preventDefault();
-          openSecureModal(tool.url);
+          requestLinkOpen(tool.url);
         });
         
         linksContainer.appendChild(itemAnchor);
@@ -180,6 +189,14 @@
     const modalCancelBtn = document.getElementById("modal-cancel-btn");
     const modalBackspaceBtn = document.getElementById("modal-backspace-btn");
     const dots = document.getElementById("passcode-dots").children;
+
+    function requestLinkOpen(targetUrl) {
+      if (isAuthed()) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      openSecureModal(targetUrl);
+    }
 
     function openSecureModal(targetUrl) {
       targetLinkUrl = targetUrl;
@@ -252,6 +269,7 @@
 
     function validatePasscode() {
       if (userInputCode === SECURITY_CODE) {
+        setAuthed();
         if (targetLinkUrl) {
           window.open(targetLinkUrl, "_blank", "noopener,noreferrer");
         }
